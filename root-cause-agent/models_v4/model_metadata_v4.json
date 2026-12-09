@@ -1,0 +1,279 @@
+{
+  "model_version": "4.0.0",
+  "model_name": "GradientBoosting_v4",
+  "selected_model": "GradientBoosting_v4",
+  "training_mode": "ML_ONLY",
+  "business_rules_enabled": false,
+  "accuracy": 0.925,
+  "macro_f1": 0.9241,
+  "weighted_f1": 0.9253,
+  "cv_accuracy_mean": 0.883,
+  "cv_accuracy_std": 0.0229,
+  "mean_confidence": 0.9388,
+  "median_confidence": 0.9669,
+  "max_confidence": 0.9997,
+  "mean_margin": 0.8912,
+  "median_margin": 0.9417,
+  "categorical_features": [
+    "source",
+    "service_name",
+    "anomaly_type",
+    "severity",
+    "error_code"
+  ],
+  "base_numerical_features": [
+    "cpu_usage_percent",
+    "memory_usage_percent",
+    "disk_usage_percent",
+    "network_in_kb",
+    "network_out_kb",
+    "anomaly_duration_sec"
+  ],
+  "engineered_numerical_features": [
+    "network_total_kb",
+    "network_out_ratio",
+    "resource_pressure",
+    "severity_score",
+    "cpu_critical",
+    "memory_critical",
+    "disk_critical",
+    "network_over_20mb",
+    "outbound_ratio_high",
+    "outbound_ratio_critical",
+    "very_short_duration",
+    "short_duration",
+    "long_duration",
+    "critical_severity",
+    "high_or_critical_severity",
+    "max_resource_usage",
+    "min_resource_usage",
+    "resource_usage_range",
+    "cpu_memory_gap",
+    "cpu_disk_gap",
+    "memory_disk_gap"
+  ],
+  "numerical_features": [
+    "cpu_usage_percent",
+    "memory_usage_percent",
+    "disk_usage_percent",
+    "network_in_kb",
+    "network_out_kb",
+    "anomaly_duration_sec",
+    "network_total_kb",
+    "network_out_ratio",
+    "resource_pressure",
+    "severity_score",
+    "cpu_critical",
+    "memory_critical",
+    "disk_critical",
+    "network_over_20mb",
+    "outbound_ratio_high",
+    "outbound_ratio_critical",
+    "very_short_duration",
+    "short_duration",
+    "long_duration",
+    "critical_severity",
+    "high_or_critical_severity",
+    "max_resource_usage",
+    "min_resource_usage",
+    "resource_usage_range",
+    "cpu_memory_gap",
+    "cpu_disk_gap",
+    "memory_disk_gap"
+  ],
+  "all_features": [
+    "source",
+    "service_name",
+    "anomaly_type",
+    "severity",
+    "error_code",
+    "cpu_usage_percent",
+    "memory_usage_percent",
+    "disk_usage_percent",
+    "network_in_kb",
+    "network_out_kb",
+    "anomaly_duration_sec",
+    "network_total_kb",
+    "network_out_ratio",
+    "resource_pressure",
+    "severity_score",
+    "cpu_critical",
+    "memory_critical",
+    "disk_critical",
+    "network_over_20mb",
+    "outbound_ratio_high",
+    "outbound_ratio_critical",
+    "very_short_duration",
+    "short_duration",
+    "long_duration",
+    "critical_severity",
+    "high_or_critical_severity",
+    "max_resource_usage",
+    "min_resource_usage",
+    "resource_usage_range",
+    "cpu_memory_gap",
+    "cpu_disk_gap",
+    "memory_disk_gap"
+  ],
+  "classes": [
+    "ALERT_ADMIN",
+    "CLEAN_DISK",
+    "NO_ACTION",
+    "RESTART_POD",
+    "RESTART_SERVICE",
+    "SCALE_RESOURCES",
+    "SCALE_SERVICE"
+  ],
+  "target_column": "action_type",
+  "target_distribution": {
+    "RESTART_SERVICE": 200,
+    "ALERT_ADMIN": 178,
+    "RESTART_POD": 163,
+    "NO_ACTION": 142,
+    "CLEAN_DISK": 124,
+    "SCALE_RESOURCES": 108,
+    "SCALE_SERVICE": 85
+  },
+  "random_state": 42,
+  "test_size": 0.2,
+  "gradient_boosting_parameters": {
+    "n_estimators": 300,
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "random_state": 42
+  },
+  "decision_status_thresholds": {
+    "low_confidence": "confidence < 0.60 or margin < 0.20",
+    "ambiguous": "confidence < 0.80 or margin < 0.40",
+    "confident": "confidence >= 0.80 and margin >= 0.40"
+  },
+  "classification_report": {
+    "ALERT_ADMIN": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 35.0
+    },
+    "CLEAN_DISK": {
+      "precision": 0.9583333333333334,
+      "recall": 0.92,
+      "f1-score": 0.9387755102040817,
+      "support": 25.0
+    },
+    "NO_ACTION": {
+      "precision": 0.8214285714285714,
+      "recall": 0.8214285714285714,
+      "f1-score": 0.8214285714285714,
+      "support": 28.0
+    },
+    "RESTART_POD": {
+      "precision": 0.9696969696969697,
+      "recall": 0.9696969696969697,
+      "f1-score": 0.9696969696969697,
+      "support": 33.0
+    },
+    "RESTART_SERVICE": {
+      "precision": 0.8409090909090909,
+      "recall": 0.925,
+      "f1-score": 0.8809523809523809,
+      "support": 40.0
+    },
+    "SCALE_RESOURCES": {
+      "precision": 0.9545454545454546,
+      "recall": 0.9545454545454546,
+      "f1-score": 0.9545454545454546,
+      "support": 22.0
+    },
+    "SCALE_SERVICE": {
+      "precision": 1.0,
+      "recall": 0.8235294117647058,
+      "f1-score": 0.9032258064516129,
+      "support": 17.0
+    },
+    "accuracy": 0.925,
+    "macro avg": {
+      "precision": 0.934987631416203,
+      "recall": 0.9163143439193859,
+      "f1-score": 0.9240892418970104,
+      "support": 200.0
+    },
+    "weighted avg": {
+      "precision": 0.927973484848485,
+      "recall": 0.925,
+      "f1-score": 0.9253116085143734,
+      "support": 200.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      35,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      23,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      23,
+      0,
+      5,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      32,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      37,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      21,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      0,
+      0,
+      14
+    ]
+  ],
+  "cv_scores": [
+    0.85,
+    0.89,
+    0.865,
+    0.915,
+    0.895
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "environment": {
+    "python": "3.13.18",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6",
+    "scikit_learn": "1.6.1"
+  },
+  "dataset": {
+    "path": "/content/drive/MyDrive/mlops/incident_observations.csv",
+    "rows": 1000,
+    "columns": 19,
+    "date_min": "2025-03-10T18:00:00",
+    "date_max": "2025-03-11T10:39:00",
+    "target": "action_type",
+    "classes": [
+      "ALERT_ADMIN",
+      "CLEAN_DISK",
+      "NO_ACTION",
+      "RESTART_POD",
+      "RESTART_SERVICE",
+      "SCALE_RESOURCES",
+      "SCALE_SERVICE"
+    ],
+    "class_distribution": {
+      "ALERT_ADMIN": 178,
+      "CLEAN_DISK": 124,
+      "NO_ACTION": 142,
+      "RESTART_POD": 163,
+      "RESTART_SERVICE": 200,
+      "SCALE_RESOURCES": 108,
+      "SCALE_SERVICE": 85
+    },
+    "exact_duplicates": 0,
+    "duplicate_id_rows": 0
+  },
+  "features": {
+    "categorical_raw": [
+      "source",
+      "service_name",
+      "anomaly_type",
+      "severity",
+      "error_code"
+    ],
+    "numerical_raw": [
+      "cpu_usage_percent",
+      "memory_usage_percent",
+      "disk_usage_percent",
+      "network_in_kb",
+      "network_out_kb",
+      "anomaly_duration_sec"
+    ],
+    "engineered": [
+      "network_total_kb",
+      "network_out_ratio",
+      "resource_pressure",
+      "severity_score",
+      "cpu_critical",
+      "memory_critical",
+      "disk_critical",
+      "network_over_20mb",
+      "outbound_ratio_high",
+      "outbound_ratio_critical",
+      "very_short_duration",
+      "short_duration",
+      "long_duration",
+      "critical_severity",
+      "high_or_critical_severity",
+      "max_resource_usage",
+      "min_resource_usage",
+      "resource_usage_range",
+      "cpu_memory_gap",
+      "cpu_disk_gap",
+      "memory_disk_gap"
+    ],
+    "count_before_encoding": 32,
+    "count_after_encoding": 66,
+    "forbidden_features_checked": [
+      "action_type",
+      "created_at",
+      "id",
+      "observed_at",
+      "resolved",
+      "worker_id"
+    ]
+  },
+  "legacy_protocol": {
+    "enabled": true,
+    "description": "80/20 stratified random benchmark used only to reproduce/document historical comparison scores.",
+    "random_state": 42,
+    "test_size": 0.2
+  },
+  "final_protocol": {
+    "type": "temporal_train_validation_test",
+    "train_ratio": 0.7,
+    "validation_ratio": 0.15,
+    "test_ratio": 0.15,
+    "train_rows": 700,
+    "validation_rows": 150,
+    "test_rows": 150,
+    "train_period": [
+      "2025-03-10T18:00:00",
+      "2025-03-11T05:39:00"
+    ],
+    "validation_period": [
+      "2025-03-11T05:40:00",
+      "2025-03-11T08:09:00"
+    ],
+    "test_period": [
+      "2025-03-11T08:10:00",
+      "2025-03-11T10:39:00"
+    ],
+    "selection_metric": "macro_f1",
+    "test_used_for_model_selection": false
+  },
+  "selected_model": "ExtraTrees",
+  "final_test_metrics": {
+    "accuracy": 0.88,
+    "balanced_accuracy": 0.8836438923395445,
+    "macro_precision": 0.8986603413295143,
+    "macro_recall": 0.8836438923395445,
+    "macro_f1": 0.8883608241950907,
+    "weighted_f1": 0.8798218745296015,
+    "mcc": 0.8598544829000762
+  },
+  "final_test_per_class": {
+    "ALERT_ADMIN": {
+      "precision": 0.9523809523809523,
+      "recall": 0.8333333333333334,
+      "f1_score": 0.8888888888888888,
+      "support": 24
+    },
+    "CLEAN_DISK": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1_score": 0.8421052631578947,
+      "support": 20
+    },
+    "NO_ACTION": {
+      "precision": 0.8055555555555556,
+      "recall": 1.0,
+      "f1_score": 0.8923076923076924,
+      "support": 29
+    },
+    "RESTART_POD": {
+      "precision": 0.9047619047619048,
+      "recall": 0.8260869565217391,
+      "f1_score": 0.8636363636363636,
+      "support": 23
+    },
+    "RESTART_SERVICE": {
+      "precision": 0.7916666666666666,
+      "recall": 0.8260869565217391,
+      "f1_score": 0.8085106382978723,
+      "support": 23
+    },
+    "SCALE_RESOURCES": {
+      "precision": 0.9473684210526315,
+      "recall": 0.9,
+      "f1_score": 0.9230769230769231,
+      "support": 20
+    },
+    "SCALE_SERVICE": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "support": 11
+    }
+  },
+  "important_limit": "These metrics evaluate classification only. They do not by themselves prove end-to-end Self-Healing success. Remediation execution success and post-remediation recovery must be evaluated separately from operational logs."
+}

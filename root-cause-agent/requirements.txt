@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+
+psycopg2-binary
+pandas
+scikit-learn==1.6.1
+joblib
+
+requests

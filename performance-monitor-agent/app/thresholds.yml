@@ -1,0 +1,16 @@
+# ============================================================
+# Seuils de performance — Performance Monitor Agent
+# Modifie ces valeurs sans toucher au code Python.
+# ============================================================
+
+accuracy:
+  warning: 0.85      # en dessous → WARNING
+  critical: 0.75     # en dessous → CRITICAL
+
+latency_ms:
+  warning: 300.0     # au dessus → WARNING
+  critical: 600.0    # au dessus → CRITICAL
+
+business_errors:
+  warning: 5         # au dessus → WARNING
+  critical: 15       # au dessus → CRITICAL
