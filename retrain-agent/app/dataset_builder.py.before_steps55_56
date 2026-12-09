@@ -1,0 +1,152 @@
+from dataclasses import dataclass
+from typing import Dict, List
+
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+from app.feature_engineering import ALL_FEATURES, prepare_features
+
+
+_EMPTY_VALUES = {"", "NULL", "NONE", "NAN"}
+
+
+@dataclass
+class PreparedDataset:
+    X: pd.DataFrame
+    y_encoded: List[int]
+    y_labels: pd.Series
+    label_encoder: LabelEncoder
+    class_distribution: Dict[str, int]
+    classes: List[str]
+    total_rows_loaded: int
+    total_rows_used: int
+    feature_count: int
+
+
+class DatasetBuilder:
+    def __init__(
+        self,
+        min_validated_samples: int,
+        min_samples_per_class: int,
+    ) -> None:
+        self.min_validated_samples = min_validated_samples
+        self.min_samples_per_class = min_samples_per_class
+
+    def build(self, dataframe: pd.DataFrame) -> PreparedDataset:
+        total_rows_loaded = len(dataframe)
+
+        if dataframe.empty:
+            raise ValueError("No validated prediction history rows were found.")
+
+        data = dataframe.copy()
+
+        if "validated_action" not in data.columns:
+            raise ValueError("Column 'validated_action' is required.")
+
+        data["validated_action"] = (
+            data["validated_action"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+
+        missing_columns = (
+            _REQUIRED_VERIFICATION_COLUMNS - set(data.columns)
+        )
+
+        if missing_columns:
+            raise ValueError(
+                f"Missing verification columns: {sorted(missing_columns)}"
+            )
+
+        valid_mask = data["validated_action"].isin(
+            _ALLOWED_ACTIONS
+        )
+
+        provenance = (
+            data["label_provenance"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+        )
+
+        valid_mask &= provenance.isin(_TRUSTED_PROVENANCE)
+
+        for column in [
+            "incident_id",
+            "evidence_reference",
+            "validated_by",
+            "error_code",
+            "target_kind",
+            "target_service_name",
+        ]:
+            values = (
+                data[column]
+                .fillna("")
+                .astype(str)
+                .str.strip()
+                .str.upper()
+            )
+
+            valid_mask &= ~values.isin(
+                _EMPTY_VALUES | {"UNKNOWN", "N/A", "NAT"}
+            )
+
+        validation_dates = pd.to_datetime(
+            data["validated_at"],
+            errors="coerce",
+            utc=True,
+        )
+
+        valid_mask &= validation_dates.notna()
+        valid_mask &= validation_dates <= pd.Timestamp.now(tz="UTC")
+
+        data = data.loc[valid_mask].copy()
+
+        if data.empty:
+            raise ValueError(
+                "No independently verified training samples."
+            )
+        total_rows_used = len(data)
+
+        if total_rows_used < self.min_validated_samples:
+            raise ValueError(
+                f"Not enough validated samples. "
+                f"Found {total_rows_used}, required {self.min_validated_samples}."
+            )
+
+        class_distribution = {
+            str(key): int(value)
+            for key, value in data["validated_action"].value_counts().to_dict().items()
+        }
+
+        weak_classes = [
+            class_name
+            for class_name, count in class_distribution.items()
+            if count < self.min_samples_per_class
+        ]
+
+        if weak_classes:
+            raise ValueError(
+                f"Some classes have fewer than {self.min_samples_per_class} samples: "
+                f"{weak_classes}"
+            )
+
+        X = prepare_features(data)
+        y_labels = data["validated_action"].copy()
+
+        label_encoder = LabelEncoder()
+        y_encoded = label_encoder.fit_transform(y_labels)
+
+        return PreparedDataset(
+            X=X[ALL_FEATURES].copy(),
+            y_encoded=y_encoded.tolist(),
+            y_labels=y_labels,
+            label_encoder=label_encoder,
+            class_distribution=class_distribution,
+            classes=[str(class_name) for class_name in label_encoder.classes_],
+            total_rows_loaded=total_rows_loaded,
+            total_rows_used=total_rows_used,
+            feature_count=len(ALL_FEATURES),
+        )

@@ -1,0 +1,108 @@
+# Deploy only AFTER the image has been imported into K3s containerd on worker,
+# and the aiops-executor-postgres Secret has been provisioned by an admin.
+# Single-pod DRY_RUN Executor for SCALE_RESOURCES only; no host or Docker socket.
+# Applying this file intentionally replaces the previous lab Executor image/config.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiops-pod-executor-lab
+  namespace: aiops-remediation-lab
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: aiops-pod-executor-lab
+  template:
+    metadata:
+      labels:
+        app: aiops-pod-executor-lab
+    spec:
+      serviceAccountName: aiops-pod-executor
+      nodeSelector:
+        kubernetes.io/hostname: worker
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: executor
+          image: remediation-executor-agent:v5-resources
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8010
+              name: http
+          resources:
+            requests:
+              cpu: 30m
+              memory: 80Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: EXECUTION_MODE
+              value: "DRY_RUN"
+            - name: ALLOWED_ACTIONS
+              value: "SCALE_RESOURCES"
+            - name: ALLOWED_SERVICES
+              value: "aiops-restart-demo"
+            - name: REMEDIATION_HISTORY_REQUIRED
+              value: "true"
+            - name: REMEDIATION_MIN_CONFIDENCE
+              value: "0.80"
+            - name: K8S_RESOURCES_ENABLED
+              value: "true"
+            - name: K8S_RESOURCES_TARGETS_JSON
+              value: '{"aiops-restart-demo":{"namespace":"aiops-remediation-lab","deployment":"aiops-restart-demo"}}'
+            - name: K8S_RESOURCES_VERIFY_TIMEOUT_SECONDS
+              value: "120"
+            - name: POSTGRES_HOST
+              value: "192.168.56.12"
+            - name: POSTGRES_PORT
+              value: "5432"
+            - name: POSTGRES_DB
+              value: "mlops"
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: aiops-executor-postgres
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_CONNECT_TIMEOUT
+              value: "5"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8010
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8010
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiops-pod-executor-lab
+  namespace: aiops-remediation-lab
+spec:
+  selector:
+    app: aiops-pod-executor-lab
+  ports:
+    - port: 8010
+      targetPort: 8010
+      protocol: TCP

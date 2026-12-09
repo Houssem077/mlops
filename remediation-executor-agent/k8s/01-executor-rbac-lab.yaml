@@ -1,0 +1,32 @@
+# LAB ONLY: changes exactly one approved Deployment's pod template resources.
+# No ClusterRole, no pod DELETE, no deployments/scale write, no secret read.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops-pod-executor
+  namespace: aiops-remediation-lab
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aiops-pod-executor
+  namespace: aiops-remediation-lab
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["aiops-restart-demo"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aiops-pod-executor
+  namespace: aiops-remediation-lab
+subjects:
+  - kind: ServiceAccount
+    name: aiops-pod-executor
+    namespace: aiops-remediation-lab
+roleRef:
+  kind: Role
+  name: aiops-pod-executor
+  apiGroup: rbac.authorization.k8s.io
